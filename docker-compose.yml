@@ -1,0 +1,64 @@
+version: "3.9"
+
+services:
+  # ── Backend: FastAPI + LangGraph ────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: researchmind-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env
+    volumes:
+      - ./data:/app/data        # Persist uploads and ChromaDB
+      - ./backend:/app          # Hot-reload in development
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - researchmind-net
+    restart: unless-stopped
+
+  # ── Frontend: Next.js ────────────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: researchmind-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_BACKEND_URL=http://backend:8000
+    depends_on:
+      - backend
+    networks:
+      - researchmind-net
+    restart: unless-stopped
+
+  # ── Redis: Optional caching ──────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: researchmind-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    networks:
+      - researchmind-net
+    restart: unless-stopped
+    volumes:
+      - redis-data:/data
+
+networks:
+  researchmind-net:
+    driver: bridge
+
+volumes:
+  redis-data:

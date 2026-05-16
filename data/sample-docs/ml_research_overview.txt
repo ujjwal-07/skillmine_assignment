@@ -1,0 +1,47 @@
+Machine Learning Research Overview
+
+This document provides an overview of key machine learning concepts for research purposes.
+
+## Transformer Architecture
+
+The Transformer architecture, introduced by Vaswani et al. in "Attention is All You Need" (2017), 
+revolutionized natural language processing. The core innovation is the self-attention mechanism, 
+which allows the model to weigh the importance of different tokens when encoding a sequence.
+
+Key components:
+- Multi-head self-attention
+- Position-wise feedforward networks
+- Layer normalization
+- Positional encoding
+
+The original Transformer uses 6 encoder and 6 decoder layers with 512-dimensional model size.
+
+## Large Language Models
+
+Large Language Models (LLMs) are trained on vast corpora of text data using self-supervised learning.
+GPT-4 is estimated to have over 1 trillion parameters, though OpenAI has not officially confirmed this.
+
+Key training techniques:
+- Pretraining on web-scale data
+- Instruction fine-tuning (RLHF)
+- Constitutional AI methods
+
+## RAG (Retrieval-Augmented Generation)
+
+RAG combines information retrieval with language generation. The system:
+1. Encodes documents into vector embeddings
+2. Retrieves relevant chunks based on query similarity
+3. Augments the LLM prompt with retrieved context
+4. Generates grounded answers with citations
+
+RAG reduces hallucination by grounding responses in retrieved evidence.
+Facebook AI Research introduced the original RAG paper in 2020.
+
+## Vector Databases
+
+Vector databases store high-dimensional embeddings and enable similarity search.
+Common options include Chroma, Qdrant, Pinecone, and Weaviate.
+
+ChromaDB is particularly popular for local development due to its simplicity
+and disk-persistence features. It supports both dense vector search and
+metadata filtering.

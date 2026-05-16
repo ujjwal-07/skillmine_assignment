@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ResearchMind
 
-## Getting Started
+ResearchMind is an AI-powered research assistant designed to process complex queries, retrieve information from both private documents and the web, and provide grounded, well-cited answers. It also exposes a visible reasoning trace so you can see exactly how it arrived at its conclusions.
 
-First, run the development server:
+## Architecture Overview
+
+The system uses a modern full-stack architecture separated into a Next.js frontend and a FastAPI backend, orchestrated by LangGraph.
+
+### Frontend
+- **Interface:** A React-based UI for chat interactions and document uploading.
+- **Stream Consumer:** Handles server-sent events (SSE) for real-time streaming of answers.
+- **Trace Panel:** Displays the agent's step-by-step reasoning and execution trace.
+
+### Backend
+- **API:** FastAPI endpoints managing document ingestion and chat interactions.
+- **Agent Graph (LangGraph):**
+  - **Planner:** Decomposes queries, detects adversarial inputs, and plans sub-questions.
+  - **Retriever:** Executes hybrid search (Dense + BM25), cross-encoder reranking, and web search fallbacks.
+  - **Synthesizer:** Generates grounded answers with inline citations.
+  - **Critic:** Verifies citations, detects hallucinations, and triggers retry routing if necessary.
+- **Storage:** Uses ChromaDB for persistent vector storage and local file storage for uploaded documents.
+
+## Setup Instructions
+
+### Prerequisites
+- Python 3.11 or higher
+- Node.js 20 or higher
+- (Optional) Docker and Docker Compose
+
+### 1. Clone the Repository
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone <repo-url>
+cd ujjwal-assignment-skillmine
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Environment Configuration
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Backend:**
+```bash
+cp backend/.env.example backend/.env
+```
+Ensure you fill in your required API keys in the `.env` file (e.g., GROQ_API_KEY).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+**Frontend:**
+```bash
+cp frontend/.env.local.example frontend/.env.local
+```
 
-## Learn More
+### 3. Running the Application Locally
 
-To learn more about Next.js, take a look at the following resources:
+**Backend:**
+```bash
+cd backend
+python -m venv .venv
+# On Windows: .venv\Scripts\activate
+# On Linux/Mac: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+The API documentation will be available at http://localhost:8000/docs.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+**Frontend:**
+```bash
+cd frontend
+npm install
+npm run dev
+```
+The application will be accessible at http://localhost:3000.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 4. Running with Docker
 
-## Deploy on Vercel
+For a complete full-stack deployment, ensure your `backend/.env` is configured, then run:
+```bash
+docker compose up --build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Retrieval Strategy
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The application implements a hybrid search approach combining dense vector similarity (ChromaDB with all-MiniLM-L6-v2) and sparse keyword matching (BM25). These results are fused using Reciprocal Rank Fusion (RRF) to capture both semantic meaning and exact keyword matches. A cross-encoder reranking step is applied to the top results to ensure high precision before the context is passed to the generation phase.
+
+## API Keys
+
+For development, you can utilize the free tiers provided by:
+- **Groq:** Fast LLM inference.
+- **Tavily:** Search API for web grounding.
+
+## Project Structure
+
+The repository is organized as a monorepo containing both the frontend and backend applications. This makes it easier to manage dependencies, run end-to-end tests, and keep the application code synchronized.
+- `/backend`: Contains the FastAPI application, LangGraph agent logic, and document ingestion services.
+- `/frontend`: Contains the Next.js application, UI components, and streaming logic.
+- `/data`: Used for local document storage and ChromaDB persistence.
+- `/eval`: Contains evaluation datasets and testing scripts.
