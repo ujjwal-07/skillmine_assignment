@@ -55,7 +55,7 @@ def _get_llm():
             model=model.replace("groq/", ""),
             api_key=settings.GROQ_API_KEY,
             temperature=0.0,
-            max_tokens=512,
+            max_tokens=1024,
         )
     else:
         from langchain_openai import ChatOpenAI
@@ -63,8 +63,44 @@ def _get_llm():
             model=model,
             api_key=settings.OPENAI_API_KEY,
             temperature=0.0,
-            max_tokens=512,
+            max_tokens=1024,
         )
+
+
+def _parse_llm_response(content) -> dict:
+    """
+    Safely parse LLM response content to a dict.
+    Handles:
+      - Plain JSON strings
+      - Markdown-fenced JSON (```json ... ```)
+      - LangChain list-of-blocks content
+      - Empty or malformed responses
+    """
+    # Normalize list-type content (LangChain tool-call style)
+    if isinstance(content, list):
+        content = " ".join(
+            block.get("text", "") if isinstance(block, dict) else str(block)
+            for block in content
+        )
+
+    if not isinstance(content, str):
+        content = str(content)
+
+    content = content.strip()
+
+    if not content:
+        raise ValueError("LLM returned an empty response")
+
+    # Strip markdown fences if present
+    if content.startswith("```"):
+        parts = content.split("```")
+        # parts[1] is the fenced block; may start with "json\n"
+        fenced = parts[1].strip()
+        if fenced.startswith("json"):
+            fenced = fenced[4:].strip()
+        content = fenced
+
+    return json.loads(content)
 
 
 async def critic_node(state: AgentState) -> dict:
@@ -79,7 +115,7 @@ async def critic_node(state: AgentState) -> dict:
 
     logger.info("critic_start", iteration=iteration, draft_length=len(draft))
 
-    # If no LLM configured, do a simple heuristic check
+    # If no LLM configured, skip critic validation
     if not settings.GROQ_API_KEY and not settings.OPENAI_API_KEY:
         return {
             "is_grounded": True,
@@ -116,7 +152,9 @@ async def critic_node(state: AgentState) -> dict:
             )),
         ])
 
-        result = json.loads(response.content.strip())
+        logger.debug("critic_raw_response", raw=repr(str(response.content)[:200]))
+
+        result = _parse_llm_response(response.content)
         is_grounded = result.get("is_grounded", True) if isinstance(result, dict) else True
         critique = result.get("critique", "") if isinstance(result, dict) else ""
 
@@ -128,14 +166,33 @@ async def critic_node(state: AgentState) -> dict:
             "critic_iteration": iteration,
         }
 
-        # If grounded, finalize the answer
         if is_grounded:
             update["final_answer"] = draft
 
         return update
 
+    except ValueError as e:
+        # Empty response from LLM
+        logger.warning("critic_empty_response", error=str(e), iteration=iteration)
+        return {
+            "is_grounded": True,
+            "critique": f"Critic returned empty response (skipping): {str(e)}",
+            "critic_iteration": iteration,
+            "final_answer": draft,
+        }
+
+    except json.JSONDecodeError as e:
+        # Malformed JSON from LLM
+        logger.warning("critic_json_error", error=str(e), iteration=iteration)
+        return {
+            "is_grounded": True,
+            "critique": f"Critic returned malformed JSON (skipping): {str(e)}",
+            "critic_iteration": iteration,
+            "final_answer": draft,
+        }
+
     except Exception as e:
-        logger.error("critic_error", error=str(e))
+        logger.error("critic_error", error=str(e), iteration=iteration)
         return {
             "is_grounded": True,
             "critique": f"Critic error (skipping): {str(e)}",

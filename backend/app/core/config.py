@@ -18,10 +18,11 @@ class Settings(BaseSettings):
     # LLM Providers
     GROQ_API_KEY: str = ""
     OPENAI_API_KEY: str = ""
+    GOOGLE_API_KEY: str = ""   # ← add this
 
     # Cost-aware model routing
-    PLANNING_MODEL: str = "groq/llama-3.3-70b-versatile"
-    SYNTHESIS_MODEL: str = "groq/llama-3.3-70b-versatile"
+    PLANNING_MODEL: str = "groq/llama-3.1-8b-instant"   #groq/llama-3.3-70b-versatile
+    SYNTHESIS_MODEL: str = "gemini/gemini-2.5-flash" #groq/llama-3.3-70b-versatile
 
     # Web search
     TAVILY_API_KEY: str = ""
@@ -59,7 +60,7 @@ class Settings(BaseSettings):
     # Chunking
     CHUNK_SIZE: int = 1000
     CHUNK_OVERLAP: int = 200
-    TOP_K_RESULTS: int = 5
+    TOP_K_RESULTS: int = 10
 
 
 settings = Settings()

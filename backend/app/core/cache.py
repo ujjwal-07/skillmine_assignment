@@ -25,25 +25,48 @@ def _make_key(prefix: str, data: Any) -> str:
 
 def cache_get(prefix: str, data: Any) -> Optional[Any]:
     key = _make_key(prefix, data)
+
+    # Try Redis first
+    redis_client = get_redis_client()
+    if redis_client:
+        try:
+            raw = redis_client.get(key)
+            if raw:
+                logger.debug("cache_hit_redis", key=key)
+                return json.loads(raw)
+        except Exception as e:
+            logger.warning("redis_get_failed", error=str(e))
+
+    # Fall back to in-memory
     entry = _memory_cache.get(key)
     if entry:
         value, expires_at = entry
         if time.time() < expires_at:
-            logger.debug("cache_hit", key=key)
+            logger.debug("cache_hit_memory", key=key)
             return value
         del _memory_cache[key]
+
     return None
 
 
 def cache_set(prefix: str, data: Any, value: Any, ttl_seconds: int = 3600) -> None:
     key = _make_key(prefix, data)
-    # Evict oldest entries if full
+
+    # Write to Redis
+    redis_client = get_redis_client()
+    if redis_client:
+        try:
+            redis_client.setex(key, ttl_seconds, json.dumps(value, default=str))
+            logger.debug("cache_set_redis", key=key, ttl=ttl_seconds)
+        except Exception as e:
+            logger.warning("redis_set_failed", error=str(e))
+
+    # Always write to memory as local fallback
     if len(_memory_cache) >= _MAX_MEMORY_ENTRIES:
         oldest_key = min(_memory_cache, key=lambda k: _memory_cache[k][1])
         del _memory_cache[oldest_key]
     _memory_cache[key] = (value, time.time() + ttl_seconds)
-    logger.debug("cache_set", key=key, ttl=ttl_seconds)
-
+    logger.debug("cache_set_memory", key=key, ttl=ttl_seconds)
 
 @lru_cache(maxsize=1)
 def get_redis_client():

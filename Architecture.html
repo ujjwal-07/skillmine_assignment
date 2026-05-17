@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>ResearchMind — System Architecture</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f1117;
+            color: #e2e8f0;
+            padding: 32px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            color: #f8fafc;
+            margin-bottom: 4px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 32px;
+            letter-spacing: 0.5px;
+        }
+
+        .arch {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            align-items: stretch;
+        }
+
+        .layer-label {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            transform: rotate(180deg);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 22px;
+        }
+
+        .card {
+            border-radius: 10px;
+            padding: 14px 16px;
+            flex: 1;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .card-title {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .card-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .tag {
+            font-size: 11px;
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .blue {
+            background: #0f1e35;
+        }
+
+        .blue::before {
+            background: #3b82f6;
+        }
+
+        .purple {
+            background: #1a0f35;
+        }
+
+        .purple::before {
+            background: #8b5cf6;
+        }
+
+        .green {
+            background: #0f2920;
+        }
+
+        .green::before {
+            background: #22c55e;
+        }
+
+        .orange {
+            background: #2a1800;
+        }
+
+        .orange::before {
+            background: #f97316;
+        }
+
+        .pink {
+            background: #2a0f1e;
+        }
+
+        .pink::before {
+            background: #ec4899;
+        }
+
+        .teal {
+            background: #0f2a2a;
+        }
+
+        .teal::before {
+            background: #14b8a6;
+        }
+
+        .yellow {
+            background: #2a2200;
+        }
+
+        .yellow::before {
+            background: #eab308;
+        }
+
+        .red {
+            background: #2a0f0f;
+        }
+
+        .red::before {
+            background: #ef4444;
+        }
+
+        .slate {
+            background: #161c2a;
+        }
+
+        .slate::before {
+            background: #94a3b8;
+        }
+
+        .tag-blue {
+            background: #1e3a5f;
+            color: #93c5fd;
+        }
+
+        .tag-purple {
+            background: #2d1b69;
+            color: #c4b5fd;
+        }
+
+        .tag-green {
+            background: #14532d;
+            color: #86efac;
+        }
+
+        .tag-orange {
+            background: #431407;
+            color: #fdba74;
+        }
+
+        .tag-pink {
+            background: #500724;
+            color: #f9a8d4;
+        }
+
+        .tag-teal {
+            background: #134e4a;
+            color: #5eead4;
+        }
+
+        .tag-yellow {
+            background: #422006;
+            color: #fde047;
+        }
+
+        .tag-red {
+            background: #450a0a;
+            color: #fca5a5;
+        }
+
+        .tag-slate {
+            background: #1e293b;
+            color: #cbd5e1;
+        }
+
+        .pipeline {
+            display: flex;
+            align-items: stretch;
+            gap: 0;
+            flex: 1;
+        }
+
+        .pipeline-node {
+            flex: 1;
+            border-radius: 10px;
+            padding: 14px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            text-align: center;
+        }
+
+        .node-icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+
+        .node-title {
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .node-sub {
+            font-size: 10px;
+            color: #64748b;
+            line-height: 1.5;
+        }
+
+        .arrow {
+            font-size: 20px;
+            color: #334155;
+            padding: 0 4px;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .node-planner {
+            background: #1a0f35;
+            border-color: #8b5cf6;
+        }
+
+        .node-retriever {
+            background: #0f1e35;
+            border-color: #3b82f6;
+        }
+
+        .node-synth {
+            background: #0f2920;
+            border-color: #22c55e;
+        }
+
+        .node-critic {
+            background: #2a1800;
+            border-color: #f97316;
+        }
+
+        .node-out {
+            background: #2a0f1e;
+            border-color: #ec4899;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 2px 0;
+        }
+
+        .divider-line {
+            flex: 1;
+            height: 1px;
+            background: #1e293b;
+        }
+
+        .divider-text {
+            font-size: 10px;
+            color: #334155;
+            font-weight: 600;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .loop-note {
+            text-align: center;
+            font-size: 10px;
+            color: #ef4444;
+            margin-top: -6px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🔬 ResearchMind — System Architecture</h1>
+    <!-- <div class="subtitle">FastAPI · LangGraph · ChromaDB · Gemini 2.5 Flash · Groq · Redis · Docker</div> -->
+
+    <div class="arch">
+
+        <!-- CLIENT -->
+        <div class="row">
+            <div class="layer-label" style="color:#3b82f6">Client</div>
+            <div class="card blue" style="flex:1">
+                <div class="card-title" style="color:#93c5fd">🖥️ Frontend — Next.js :3000</div>
+                <div class="card-items">
+                    <span class="tag tag-blue">Chat UI</span>
+                    <span class="tag tag-blue">Document Upload</span>
+                    <span class="tag tag-blue">Streaming SSE</span>
+                    <span class="tag tag-blue">Citation Viewer</span>
+                    <span class="tag tag-blue">NEXT_PUBLIC_BACKEND_URL=http://backend:8000</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider">
+            <div class="divider-line"></div>
+            <div class="divider-text">HTTP / Server-Sent Events</div>
+            <div class="divider-line"></div>
+        </div>
+
+        <!-- API -->
+        <div class="row">
+            <div class="layer-label" style="color:#8b5cf6">API</div>
+            <div class="card purple" style="flex:1">
+                <div class="card-title" style="color:#c4b5fd">⚡ FastAPI + Uvicorn :8000</div>
+                <div class="card-items">
+                    <span class="tag tag-purple">POST /chat/stream</span>
+                    <span class="tag tag-purple">POST /documents/upload</span>
+                    <span class="tag tag-purple">GET /documents</span>
+                    <span class="tag tag-purple">DELETE /documents/{id}</span>
+                    <span class="tag tag-purple">pydantic v2 validation</span>
+                    <span class="tag tag-purple">structlog</span>
+                    <span class="tag tag-purple">python-multipart</span>
+                    <span class="tag tag-purple">httpx</span>
+                    <span class="tag tag-purple">aiofiles</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider">
+            <div class="divider-line"></div>
+            <div class="divider-text">LangGraph Agentic Pipeline</div>
+            <div class="divider-line"></div>
+        </div>
+
+        <!-- AGENT PIPELINE -->
+        <div class="row">
+            <div class="layer-label" style="color:#22c55e">Agent</div>
+            <div class="pipeline">
+                <div class="pipeline-node node-planner">
+                    <div class="node-icon">🧠</div>
+                    <div class="node-title" style="color:#c4b5fd">Planner</div>
+                    <div class="node-sub">
+                        Query decomposition<br />
+                        Prompt injection guard<br />
+                        Adversarial refusal<br />
+                        <strong style="color:#8b5cf6">llama-3.1-8b-instant</strong>
+                    </div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="pipeline-node node-retriever">
+                    <div class="node-icon">🔍</div>
+                    <div class="node-title" style="color:#93c5fd">Retriever</div>
+                    <div class="node-sub">
+                        Hybrid search<br />
+                        BM25 + Dense vectors<br />
+                        Cross-encoder rerank<br />
+                        Web search fallback
+                    </div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="pipeline-node node-synth">
+                    <div class="node-icon">✍️</div>
+                    <div class="node-title" style="color:#86efac">Synthesizer</div>
+                    <div class="node-sub">
+                        Cited answer gen<br />
+                        Pydantic schema valid.<br />
+                        Retry w/ self-correction<br />
+                        <strong style="color:#22c55e">gemini-2.5-flash</strong>
+                    </div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="pipeline-node node-critic">
+                    <div class="node-icon">🔎</div>
+                    <div class="node-title" style="color:#fdba74">Critic</div>
+                    <div class="node-sub">
+                        Grounding check<br />
+                        Citation verification<br />
+                        Hallucination detect<br />
+                        <strong style="color:#f97316">llama-3.1-8b-instant</strong>
+                    </div>
+                </div>
+                <div class="arrow">→</div>
+                <div class="pipeline-node node-out">
+                    <div class="node-icon">📤</div>
+                    <div class="node-title" style="color:#f9a8d4">Output</div>
+                    <div class="node-sub">
+                        Final answer<br />
+                        Inline citations<br />
+                        Source metadata<br />
+                        SSE stream
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="loop-note">↩ Critic loops back to Retriever when is_grounded=False — max 2 iterations</div>
+
+        <div class="divider">
+            <div class="divider-line"></div>
+            <div class="divider-text">Storage · Cache · External Services</div>
+            <div class="divider-line"></div>
+        </div>
+
+        <!-- STORAGE ROW -->
+        <div class="row">
+            <div class="layer-label" style="color:#14b8a6">Storage</div>
+            <div class="card teal" style="flex:2">
+                <div class="card-title" style="color:#5eead4">🗄️ ChromaDB — Vector Store</div>
+                <div class="card-items">
+                    <span class="tag tag-teal">all-MiniLM-L6-v2 embeddings</span>
+                    <span class="tag tag-teal">Dense vector search</span>
+                    <span class="tag tag-teal">BM25 sparse (rank-bm25)</span>
+                    <span class="tag tag-teal">Reciprocal Rank Fusion</span>
+                    <span class="tag tag-teal">sentence-transformers rerank</span>
+                    <span class="tag tag-teal">./data/chroma_db</span>
+                </div>
+            </div>
+            <div class="card yellow" style="flex:1">
+                <div class="card-title" style="color:#fde047">⚡ Redis :6379</div>
+                <div class="card-items">
+                    <span class="tag tag-yellow">Planner cache TTL 1800s</span>
+                    <span class="tag tag-yellow">Web search cache TTL 3600s</span>
+                    <span class="tag tag-yellow">256MB maxmemory</span>
+                    <span class="tag tag-yellow">allkeys-lru eviction</span>
+                    <span class="tag tag-yellow">In-memory LRU fallback</span>
+                </div>
+            </div>
+            <div class="card slate" style="flex:1">
+                <div class="card-title" style="color:#cbd5e1">📁 File Storage</div>
+                <div class="card-items">
+                    <span class="tag tag-slate">PDF (pypdf, pymupdf4llm)</span>
+                    <span class="tag tag-slate">DOCX (python-docx)</span>
+                    <span class="tag tag-slate">MD (markitdown)</span>
+                    <span class="tag tag-slate">./data/uploads</span>
+                    <span class="tag tag-slate">UUID-based naming</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- EXTERNAL ROW -->
+        <div class="row">
+            <div class="layer-label" style="color:#ec4899">External</div>
+            <div class="card pink" style="flex:1">
+                <div class="card-title" style="color:#f9a8d4">🤖 LLM Providers</div>
+                <div class="card-items">
+                    <span class="tag tag-pink">Google Gemini 2.5 Flash</span>
+                    <span class="tag tag-pink">Groq llama-3.1-8b-instant</span>
+                    <span class="tag tag-pink">langchain-google-genai</span>
+                    <span class="tag tag-pink">langchain-groq</span>
+                    <span class="tag tag-pink">1M TPM free tier</span>
+                    <span class="tag tag-pink">Rate limit retry backoff</span>
+                </div>
+            </div>
+            <div class="card orange" style="flex:1">
+                <div class="card-title" style="color:#fdba74">🌐 Web Search</div>
+                <div class="card-items">
+                    <span class="tag tag-orange">Tavily API (primary)</span>
+                    <span class="tag tag-orange">DuckDuckGo (fallback)</span>
+                    <span class="tag tag-orange">Max 5 results per query</span>
+                    <span class="tag tag-orange">Snippet + URL + title</span>
+                    <span class="tag tag-orange">Redis cached 3600s</span>
+                </div>
+            </div>
+            <div class="card red" style="flex:1">
+                <div class="card-title" style="color:#fca5a5">🐳 Docker Infrastructure</div>
+                <div class="card-items">
+                    <span class="tag tag-red">Docker Compose v3.9</span>
+                    <span class="tag tag-red">researchmind-net bridge</span>
+                    <span class="tag tag-red">backend :8000</span>
+                    <span class="tag tag-red">frontend :3000</span>
+                    <span class="tag tag-red">redis :6379</span>
+                    <span class="tag tag-red">healthcheck depends_on</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- LEGEND -->
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#8b5cf6"></div>LangGraph Node
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#3b82f6"></div>FastAPI Layer
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#14b8a6"></div>Vector Storage
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#eab308"></div>Cache Layer
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#ec4899"></div>External APIs
+            </div>
+            <div class="legend-item">
+                <div class="legend-dot" style="background:#ef4444"></div>Critic feedback loop
+            </div>
+        </div>
+
+    </div>
+</body>
+
+</html>

@@ -38,13 +38,13 @@ services:
       - researchmind-net
     restart: unless-stopped
 
-  # ── Redis: Optional caching ──────────────────────────────────────────────────
+  # ── Redis: Caching ───────────────────────────────────────────────────────────
   redis:
     image: redis:7-alpine
     container_name: researchmind-redis
     ports:
       - "6379:6379"
-    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru --appendonly yes
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s

@@ -15,9 +15,18 @@ from app.core.config import settings
 from app.core.logging import get_logger
 from app.services.retrieval import hybrid_search, rerank_results
 from app.services.web_search import web_search
-
+from app.core.cache import cache_get, cache_set
 logger = get_logger(__name__)
 
+
+_reranker = None
+
+def _get_reranker():
+    global _reranker
+    if _reranker is None:
+        from sentence_transformers import CrossEncoder
+        _reranker = CrossEncoder("cross-encoder/ms-marco-MiniLM-L-6-v2")
+    return _reranker
 
 async def _do_document_search(question: str, document_ids: List[str]) -> List[dict]:
     if not document_ids:
@@ -50,11 +59,16 @@ async def _do_document_search(question: str, document_ids: List[str]) -> List[di
 
 
 async def _do_web_search(question: str) -> List[dict]:
+    cache_key = {"q": question}
+    cached = cache_get("web_search", cache_key)
+    if cached:
+        logger.debug("web_search_cache_hit", question=question)
+        return cached
+
     try:
         web_results = await web_search(question, max_results=5)
-        chunks = []
-        for r in web_results:
-            chunks.append({
+        chunks = [
+            {
                 "content": r["snippet"],
                 "source_type": "web",
                 "title": r["title"],
@@ -62,12 +76,14 @@ async def _do_web_search(question: str) -> List[dict]:
                 "page": None,
                 "url": r["url"],
                 "score": r.get("score", 0.5),
-            })
+            }
+            for r in web_results
+        ]
+        cache_set("web_search", cache_key, chunks, ttl_seconds=3600)
         return chunks
     except Exception as e:
         logger.warning("web_search_failed", error=str(e))
         return []
-
 
 async def retriever_node(state: AgentState) -> dict:
     """LangGraph node — retrieves relevant context from documents and web."""
