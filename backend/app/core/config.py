@@ -22,7 +22,7 @@ class Settings(BaseSettings):
 
     # Cost-aware model routing
     PLANNING_MODEL: str = "groq/llama-3.1-8b-instant"   #groq/llama-3.3-70b-versatile
-    SYNTHESIS_MODEL: str = "gemini/gemini-2.5-flash" #groq/llama-3.3-70b-versatile
+    SYNTHESIS_MODEL: str = "groq/llama-3.3-70b-versatile" #groq/llama-3.3-70b-versatile
 
     # Web search
     TAVILY_API_KEY: str = ""

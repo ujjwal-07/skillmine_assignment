@@ -179,18 +179,18 @@ def _get_llm():
     """Build the synthesis LLM — handles Gemini, Groq, and OpenAI."""
     model = settings.SYNTHESIS_MODEL
 
-    if model.startswith("gemini/"):
-        from langchain_google_genai import ChatGoogleGenerativeAI
-        return ChatGoogleGenerativeAI(
-            model=model.replace("gemini/", ""),
-            google_api_key=settings.GOOGLE_API_KEY,  # ← correct key
-            temperature=0.2,
-            max_output_tokens=8192,                   # ← Gemini uses this, not max_tokens
-            # NOTE: no model_kwargs/response_format — Gemini doesn't support it
-            # JSON output is enforced via the system prompt instead
-        )
+    # if model.startswith("gemini/"):
+    #     from langchain_google_genai import ChatGoogleGenerativeAI
+    #     return ChatGoogleGenerativeAI(
+    #         model=model.replace("gemini/", ""),
+    #         google_api_key=settings.GOOGLE_API_KEY,  # ← correct key
+    #         temperature=0.2,
+    #         max_output_tokens=8192,                   # ← Gemini uses this, not max_tokens
+    #         # NOTE: no model_kwargs/response_format — Gemini doesn't support it
+    #         # JSON output is enforced via the system prompt instead
+    #     )
 
-    elif model.startswith("groq/"):
+    if model.startswith("groq/"):
         from langchain_groq import ChatGroq
         return ChatGroq(
             model=model.replace("groq/", ""),

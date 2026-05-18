@@ -188,10 +188,10 @@ export default function ChatInterface({
           prev.map((m) =>
             m.id === assistantId
               ? {
-                  ...m,
-                  content: m.content ? m.content + "\n\n[Generation stopped by user]" : "[Generation stopped by user]",
-                  isStreaming: false,
-                }
+                ...m,
+                content: m.content ? m.content + "\n\n[Generation stopped by user]" : "[Generation stopped by user]",
+                isStreaming: false,
+              }
               : m
           )
         );
@@ -200,10 +200,10 @@ export default function ChatInterface({
           prev.map((m) =>
             m.id === assistantId
               ? {
-                  ...m,
-                  content: `⚠️ Error: ${err instanceof Error ? err.message : "Could not reach the backend."}`,
-                  isStreaming: false,
-                }
+                ...m,
+                content: `⚠️ Error: ${err instanceof Error ? err.message : "Could not reach the backend."}`,
+                isStreaming: false,
+              }
               : m
           )
         );
@@ -279,19 +279,17 @@ export default function ChatInterface({
               <div
                 key={msg.id}
                 id={`message-${msg.id}`}
-                className={`flex gap-4 px-6 py-5 animate-fade-slide ${
-                  msg.role === "assistant"
-                    ? "bg-[rgba(139,92,246,0.04)] border-l-[3px] border-[rgba(139,92,246,0.3)]"
-                    : "bg-transparent"
-                }`}
+                className={`flex gap-4 px-6 py-5 animate-fade-slide ${msg.role === "assistant"
+                  ? "bg-[rgba(139,92,246,0.04)] border-l-[3px] border-[rgba(139,92,246,0.3)]"
+                  : "bg-transparent"
+                  }`}
               >
                 {/* Avatar */}
                 <div
-                  className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-semibold ${
-                    msg.role === "user"
-                      ? "bg-gradient-brand text-white"
-                      : "bg-[rgba(139,92,246,0.2)] border border-[rgba(139,92,246,0.3)] text-[#8b5cf6]"
-                  }`}
+                  className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-semibold ${msg.role === "user"
+                    ? "bg-gradient-brand text-white"
+                    : "bg-[rgba(139,92,246,0.2)] border border-[rgba(139,92,246,0.3)] text-[#8b5cf6]"
+                    }`}
                 >
                   {msg.role === "user" ? <User size={16} /> : <Bot size={16} />}
                 </div>
@@ -373,11 +371,10 @@ export default function ChatInterface({
           <button
             id="toggle-web-search"
             onClick={() => setUseWebSearch((prev) => !prev)}
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer transition-all duration-150 ${
-              useWebSearch
-                ? "bg-[rgba(59,130,246,0.15)] text-[#60a5fa] border border-[rgba(59,130,246,0.25)]"
-                : "bg-[#1c1c28] text-[#6b6b85] border border-white/[0.08]"
-            }`}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium cursor-pointer transition-all duration-150 ${useWebSearch
+              ? "bg-[rgba(59,130,246,0.15)] text-[#60a5fa] border border-[rgba(59,130,246,0.25)]"
+              : "bg-[#1c1c28] text-[#6b6b85] border border-white/[0.08]"
+              }`}
           >
             <Globe size={11} />
             Web search {useWebSearch ? "ON" : "OFF"}

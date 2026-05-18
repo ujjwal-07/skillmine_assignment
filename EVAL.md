@@ -59,7 +59,6 @@ python ../eval/run_eval.py --dataset ../eval/golden_dataset.json
 
 ## Results Table
 
-> **Note**: Fill in results after running the eval harness with your configured LLM.
 
 | ID | Category | Faithfulness | Citation | Refusal | Source | Overall | Status |
 |----|----------|:---:|:---:|:---:|:---:|:---:|:---:|
